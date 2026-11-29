@@ -54,6 +54,11 @@ class Campaign extends Model
         return $this->belongsToMany(User::class, 'campaign_user_reinforce', 'campaign_id', 'user_id');
     }
 
+    public function leadProfiles(): BelongsToMany
+    {
+        return $this->BelongsToMany(LeadProfile::class, 'campaign_lead_profile', 'campaign_id', 'lead_profile_id');
+    }
+
     public function validates(): void
     {
         // Validations not Empty

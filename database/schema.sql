@@ -1,5 +1,7 @@
 SET session_replication_role = replica;
 
+DROP TABLE IF EXISTS campaign_lead_profile;
+DROP TABLE IF EXISTS lead_profiles;
 DROP TABLE IF EXISTS campaigns;
 DROP TABLE IF EXISTS users;
 
