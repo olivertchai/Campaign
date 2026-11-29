@@ -24,4 +24,17 @@ CREATE TABLE campaigns (
     image_url VARCHAR(255)
 );
 
+CREATE TABLE lead_profiles (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE campaign_lead_profile (
+    campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+    lead_profile_id INTEGER NOT NULL REFERENCES lead_profiles(id) ON DELETE CASCADE,
+    PRIMARY KEY (campaign_id, lead_profile_id)
+);
+
 SET session_replication_role = DEFAULT;
