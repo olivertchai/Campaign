@@ -17,7 +17,7 @@ class LeadProfilesController extends Controller
         if ($lead_profile->save()) {
             $this->renderJson('lead_profile/create', compact('lead_profile'));
         } else {
-            $errors = $lead_profile->getErrors();
+            $errors = $lead_profile->errors();
             $this->renderJson('lead_profile/errors', compact('errors'));
         }
     }
