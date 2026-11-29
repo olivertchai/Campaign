@@ -16,3 +16,9 @@ html
 
 # igonore .env file
 .env
+
+# Ignora tudo dentro da pasta uploads
+public/assets/uploads/*
+
+# Mantém o próprio .gitkeep (caso usem para preservar a pasta vazia)
+!public/assets/uploads/.gitkeep
