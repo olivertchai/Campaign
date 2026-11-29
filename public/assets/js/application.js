@@ -1,7 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-  if (window.__campaignLeadProfilesInitialized) return;
-  window.__campaignLeadProfilesInitialized = true;
-
   // 1. PREVIEW DE IMAGEM DE PERFIL (image_preview_input)
   const imagePreviewInput = document.getElementById('image_preview_input');
   const avatarPreview = document.getElementById('image_preview');
@@ -18,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     imagePreviewInput.addEventListener('change', function (event) {
-      const file = event.target.files?.[0];
+      const file = event.target.files[0];
       if (file) {
         const reader = new FileReader();
         reader.onload = function (e) {
@@ -39,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (campaignImageInput && campaignImagePreview && previewPlaceholder) {
     campaignImageInput.addEventListener('change', function (e) {
-      const file = e.target.files?.[0];
+      const file = e.target.files[0];
       if (file) {
         const reader = new FileReader();
         reader.onload = function (event) {
@@ -52,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-// 3. DROPDOWN CUSTOMIZADO DE PERFIS DE LEADS
+  // 3. DROPDOWN CUSTOMIZADO DE PERFIS DE LEADS
   const trigger = document.getElementById('lead_profile_dropdown_trigger');
   const menu = document.getElementById('lead_profile_dropdown_menu');
   const chevron = document.getElementById('dropdown_chevron');
@@ -62,84 +59,71 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function escapeHtml(text) {
     const div = document.createElement('div');
-    div.textContent = text ?? '';
+    div.textContent = text;
     return div.innerHTML;
-  }
-
-  function getProfileCheckboxes() {
-    if (!optionsContainer) return [];
-    return Array.from(
-      optionsContainer.querySelectorAll('input[type="checkbox"].lead-profile-checkbox, input[type="checkbox"].profile-checkbox')
-    );
-  }
-
-  function getCheckboxProfileName(cb) {
-    if (cb.dataset.name && cb.dataset.name.trim() !== '') {
-      return cb.dataset.name.trim();
-    }
-
-    const container = cb.closest('label, [data-profile-option-row], [data-profile-option-id]') || cb.parentElement;
-    const nameEl =
-      container?.querySelector('.lead-profile-name') ||
-      container?.querySelector('[data-profile-name]') ||
-      container?.querySelector('span');
-
-    return nameEl ? nameEl.textContent.trim() : '';
   }
 
   function updateDropdownLabel() {
     if (!optionsContainer || !labelText) return;
 
-    const checked = getProfileCheckboxes().filter((cb) => cb.checked);
-    const names = checked.map(getCheckboxProfileName).filter(Boolean);
+    const checked = Array.from(optionsContainer.querySelectorAll('.profile-checkbox')).filter(
+      (cb) => cb.checked
+    );
 
-    if (names.length === 0) {
+    if (checked.length === 0) {
       labelText.textContent = 'Selecione os perfis de leads';
       labelText.className = 'text-slate-400 text-sm';
-    } else if (names.length === 1) {
-      labelText.textContent = names[0];
+    } else if (checked.length === 1) {
+      labelText.textContent = checked[0].dataset.name;
       labelText.className = 'text-slate-700 dark:text-slate-200 font-semibold text-sm';
     } else {
-      labelText.textContent = `${names.length} perfis selecionados`;
+      labelText.textContent = `${checked.length} perfis selecionados`;
       labelText.className = 'text-slate-700 dark:text-slate-200 font-semibold text-sm';
     }
   }
 
   function buildProfileOptionRow(profile) {
-    const label = document.createElement('label');
-    label.setAttribute('data-profile-option-id', String(profile.id));
-    label.setAttribute('data-profile-option-row', '');
-    label.className =
-      'flex items-center justify-between gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors group';
+    const row = document.createElement('div');
+    row.setAttribute('data-profile-option-row', '');
+    row.className =
+      'flex items-center justify-between px-3 py-2 rounded-lg transition-all hover:bg-slate-50 dark:hover:bg-slate-800/50 has-[:checked]:bg-primary/5 group';
 
-    const safeName = escapeHtml(profile.name);
+    const deleteUrl = profile.delete_url || `/lead-profiles/${profile.id}`;
 
-    label.innerHTML = `
-      <div class="flex items-center gap-2.5 min-w-0">
+    row.innerHTML = `
+      <label class="flex-1 flex items-center justify-between cursor-pointer pr-2">
         <input
           type="checkbox"
           name="campaign[lead_profile_ids][]"
-          value="${escapeHtml(String(profile.id))}"
-          data-name="${safeName}"
-          class="lead-profile-checkbox rounded border-slate-300 text-primary focus:ring-primary"
+          value="${profile.id}"
+          class="hidden profile-checkbox"
+          data-name="${escapeHtml(profile.name)}"
           checked
         />
-        <span class="lead-profile-name text-sm text-slate-700 dark:text-slate-200 truncate">
-          ${safeName}
-        </span>
-      </div>
+        <div class="flex flex-col">
+          <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 group-has-[:checked]:text-primary transition-colors">
+            ${escapeHtml(profile.name)}
+          </span>
+          ${
+            profile.description
+              ? `<span class="text-xs text-slate-400 line-clamp-1">${escapeHtml(profile.description)}</span>`
+              : ''
+          }
+        </div>
+        <span class="material-symbols-outlined text-primary text-lg opacity-0 group-has-[:checked]:opacity-100 transition-all scale-75 group-has-[:checked]:scale-100">check_circle</span>
+      </label>
 
       <button
         type="button"
-        data-delete-profile-id="${escapeHtml(String(profile.id))}"
-        class="delete-lead-profile-btn opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 transition-opacity p-1"
+        data-delete-profile-url="${escapeHtml(deleteUrl)}"
         title="Excluir perfil de lead"
+        class="delete-lead-profile-btn p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
       >
         <span class="material-symbols-outlined text-base">delete</span>
       </button>
     `;
 
-    return label;
+    return row;
   }
 
   if (trigger && menu && optionsContainer) {
@@ -153,21 +137,12 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!isHidden) {
         dropdownError?.classList.add('hidden');
       }
-      updateDropdownLabel();
     });
 
     optionsContainer.addEventListener('change', function (e) {
-      if (
-        e.target.matches('input[type="checkbox"].lead-profile-checkbox, input[type="checkbox"].profile-checkbox')
-      ) {
+      if (e.target.classList.contains('profile-checkbox')) {
         updateDropdownLabel();
       }
-    });
-
-    optionsContainer.addEventListener('click', function (e) {
-      const label = e.target.closest('label');
-      if (!label || !optionsContainer.contains(label)) return;
-      requestAnimationFrame(updateDropdownLabel);
     });
 
     // 4. EXCLUSÃO DE PERFIL DE LEAD VIA AJAX DENTRO DO DROPDOWN
@@ -182,42 +157,35 @@ document.addEventListener('DOMContentLoaded', function () {
       const url = deleteBtn.dataset.deleteProfileUrl;
       const row = deleteBtn.closest('[data-profile-option-row]');
 
-      try {
-        const formData = new FormData();
-        formData.append('_method', 'DELETE');
+      const formData = new FormData();
+      formData.append('_method', 'DELETE');
 
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-          },
-          body: formData,
-        });
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+        },
+        body: formData,
+      });
 
-        const data = await response.json().catch(() => ({}));
+      const data = await response.json().catch(() => ({}));
 
-        if (response.ok && data.deleted) {
-          row?.remove();
-          updateDropdownLabel();
+      if (response.ok && data.deleted) {
+        row?.remove();
+        updateDropdownLabel();
 
-          if (optionsContainer.querySelectorAll('[data-profile-option-row]').length === 0) {
-            optionsContainer.innerHTML = `
-              <div id="empty_lead_profiles_state" class="flex flex-col items-center justify-center py-6 px-4 text-center">
-                <span class="material-symbols-outlined text-slate-300 text-3xl mb-1">group_off</span>
-                <p class="text-xs text-slate-400 font-medium">Nenhum perfil criado ainda</p>
-              </div>
-            `;
-          }
-        } else if (dropdownError) {
-          dropdownError.textContent =
-            data.error || 'Não é possível excluir este perfil pois há campanhas vinculadas.';
-          dropdownError.classList.remove('hidden');
+        if (optionsContainer.querySelectorAll('[data-profile-option-row]').length === 0) {
+          optionsContainer.innerHTML = `
+            <div id="empty_lead_profiles_state" class="flex flex-col items-center justify-center py-6 px-4 text-center">
+              <span class="material-symbols-outlined text-slate-300 text-3xl mb-1">group_off</span>
+              <p class="text-xs text-slate-400 font-medium">Nenhum perfil criado ainda</p>
+            </div>
+          `;
         }
-      } catch (err) {
-        if (dropdownError) {
-          dropdownError.textContent = 'Erro de comunicação ao tentar excluir o perfil.';
-          dropdownError.classList.remove('hidden');
-        }
+      } else if (dropdownError) {
+        dropdownError.textContent =
+          data.error || 'Não é possível excluir este perfil pois há campanhas vinculadas.';
+        dropdownError.classList.remove('hidden');
       }
     });
 
@@ -259,37 +227,27 @@ document.addEventListener('DOMContentLoaded', function () {
       e.preventDefault();
       modalErrors?.classList.add('hidden');
 
-      try {
-        const response = await fetch(modalForm.action, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-          },
-          body: new FormData(modalForm),
-        });
+      const response = await fetch(modalForm.action, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+        },
+        body: new FormData(modalForm),
+      });
 
-        const data = await response.json().catch(() => ({}));
+      const data = await response.json();
 
-        if (response.ok && data.id) {
-          document.getElementById('empty_lead_profiles_state')?.remove();
-          optionsContainer.appendChild(buildProfileOptionRow(data));
-          updateDropdownLabel();
-          closeModal();
-        } else if (modalErrors) {
-          const messages = data.errors
-            ? Object.values(data.errors)
-                .flat()
-                .map((msg) => `• ${escapeHtml(String(msg))}`)
-                .join('<br>')
-            : `• ${escapeHtml(data.message || data.error || 'Não foi possível salvar o perfil.')}`;
-          modalErrors.innerHTML = messages;
-          modalErrors.classList.remove('hidden');
-        }
-      } catch (err) {
-        if (modalErrors) {
-          modalErrors.innerHTML = '• Erro de comunicação ao salvar o perfil.';
-          modalErrors.classList.remove('hidden');
-        }
+      if (response.ok && data.id) {
+        document.getElementById('empty_lead_profiles_state')?.remove();
+        optionsContainer.appendChild(buildProfileOptionRow(data));
+        updateDropdownLabel();
+        closeModal();
+      } else if (data.errors && modalErrors) {
+        const messages = Object.values(data.errors)
+          .map((msg) => `• ${escapeHtml(String(msg))}`)
+          .join('<br>');
+        modalErrors.innerHTML = messages;
+        modalErrors.classList.remove('hidden');
       }
     });
   }
@@ -302,28 +260,24 @@ document.addEventListener('DOMContentLoaded', function () {
     const url = detachBtn.dataset.detachUrl;
     const card = detachBtn.closest('[data-attached-profile-card]');
 
-    try {
-      const formData = new FormData();
-      formData.append('_method', 'DELETE');
+    const formData = new FormData();
+    formData.append('_method', 'DELETE');
 
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-        },
-        body: formData,
-      });
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+      },
+      body: formData,
+    });
 
-      if (response.ok && card) {
-        card.remove();
-        const grid = document.getElementById('attached_profiles_grid');
-        if (grid && grid.children.length === 0) {
-          grid.outerHTML =
-            '<p class="text-sm text-slate-400">Nenhum perfil de lead vinculado a esta campanha.</p>';
-        }
+    if (response.ok && card) {
+      card.remove();
+      const grid = document.getElementById('attached_profiles_grid');
+      if (grid && grid.children.length === 0) {
+        grid.outerHTML =
+          '<p class="text-sm text-slate-400">Nenhum perfil de lead vinculado a esta campanha.</p>';
       }
-    } catch (err) {
-      // Falha silenciosa preservada para não quebrar fluxo existente
     }
   });
 });
