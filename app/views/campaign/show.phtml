@@ -66,32 +66,37 @@
                 </div>
             </div>
         </div>
-        <!-- Audience Logic -->
+    <!-- Audience Logic -->
         <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-100 dark:border-slate-800">
-        <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-        <span class="material-symbols-outlined text-primary text-xl">group</span>
-                                    Público-Alvo
-                                </h3>
-        </div>
-        <div class="p-5">
-        <div class="flex items-center gap-2 mb-4">
-        <span class="text-primary font-bold">⭐</span>
-        <span class="font-bold text-slate-900 dark:text-white">Clientes VIP</span>
-        </div>
-        <p class="text-xs text-slate-500 leading-relaxed mb-4">Compradores frequentes e de alto valor identificados pelo sistema.</p>
-        <div class="space-y-3">
-        <p class="text-[10px] font-bold text-slate-400 uppercase">Critérios de Segmentação</p>
-        <div class="flex items-start gap-3">
-        <div class="mt-1.5 size-1.5 rounded-full bg-primary shrink-0"></div>
-        <p class="text-xs font-medium text-slate-700 dark:text-slate-300">Total gasto acumulado superior a <span class="font-bold">R$ 1.000,00</span></p>
-        </div>
-        <div class="flex items-start gap-3">
-        <div class="mt-1.5 size-1.5 rounded-full bg-primary shrink-0"></div>
-        <p class="text-xs font-medium text-slate-700 dark:text-slate-300">Histórico com mais de <span class="font-bold">5 compras</span> realizadas</p>
-        </div>
-        </div>
-        </div>
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-xl">group</span>
+                    Público-Alvo
+                </h3>
+            </div>
+            <div class="p-5 space-y-4">
+                <?php if (empty($campaign->lead_profiles)) : ?>
+                    <p class="text-xs text-slate-500">Nenhum perfil de lead vinculado a esta campanha.</p>
+                <?php else : ?>
+                    <?php foreach ($campaign->lead_profiles as $profile) : ?>
+                        <div class="pb-4 border-b border-slate-100 dark:border-slate-800 last:border-b-0 last:pb-0">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-primary font-bold">⭐</span>
+                                    <span class="font-bold text-slate-900 dark:text-white"><?= htmlspecialchars($profile->name) ?></span>
+                                </div>
+                                <form action="<?= route('campaigns.lead_profiles.detach', ['id' => $campaign->id, 'lead_profile_id' => $profile->id]) ?>" method="POST">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="text-xs text-red-500 hover:text-red-700 font-semibold cursor-pointer" title="Desvincular perfil">
+                                        Remover
+                                    </button>
+                                </form>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed"><?= htmlspecialchars($profile->description) ?></p>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
         </div>
 
         <!-- Creative Image Section -->
