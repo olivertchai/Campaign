@@ -1,0 +1,31 @@
+<?php
+/** @var \App\Models\LeadProfile $profile */
+/** @var array<int, int|string> $selectedProfileIds */
+$isChecked = in_array((int) $profile->id, array_map('intval', $selectedProfileIds ?? []), true);
+?>
+<label
+  data-profile-option-id="<?= (int) $profile->id ?>"
+  class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors group"
+>
+  <div class="flex items-center gap-2.5 min-w-0">
+    <input
+      type="checkbox"
+      name="campaign[lead_profile_ids][]"
+      value="<?= (int) $profile->id ?>"
+      class="lead-profile-checkbox rounded border-slate-300 text-primary focus:ring-primary"
+      <?= $isChecked ? 'checked' : '' ?>
+    />
+    <span class="lead-profile-name text-sm text-slate-700 dark:text-slate-200 truncate">
+      <?= htmlspecialchars($profile->name) ?>
+    </span>
+  </div>
+
+  <button
+    type="button"
+    data-delete-profile-id="<?= (int) $profile->id ?>"
+    class="delete-lead-profile-btn opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 transition-opacity p-1"
+    title="Excluir perfil de lead"
+  >
+    <span class="material-symbols-outlined text-base">delete</span>
+  </button>
+</label>

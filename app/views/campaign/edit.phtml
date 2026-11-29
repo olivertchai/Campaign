@@ -176,34 +176,7 @@
         </div>
 
         <!-- Lead -->
-        <div class="flex flex-col gap-2">
-          <span
-            class="text-sm font-semibold text-slate-700 dark:text-slate-200"
-            >Perfil de Lead</span
-          >
-
-          <div class="flex gap-3">
-            <select
-              class="flex-1 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-3 h-12 text-sm"
-              name="campaign[lead_profile_id]"
-            >
-              <option disabled selected value="">
-                Selecione um perfil
-              </option>
-              <option value="1">Interesse em Tecnologia</option>
-              <option value="2">Decisores B2B</option>
-              <option value="3">Varejo High-end</option>
-            </select>
-
-            <button
-              type="button"
-              class="flex items-center gap-2 px-4 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 transition-colors"
-            >
-              <span class="material-symbols-outlined">add</span>
-              Novo Perfil
-            </button>
-          </div>
-        </div>
+        <?php require __DIR__ . '/_lead_profiles.phtml'; ?>
 
         <!-- Actions -->
         <div
@@ -226,4 +199,6 @@
       </form>
     </section>
   </div>
+  <?php require \Core\Constants\Constants::rootPath()->join('app/views/lead_profile/new.phtml'); ?>
+
 </main>
