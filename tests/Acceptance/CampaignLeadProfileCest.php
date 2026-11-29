@@ -78,7 +78,9 @@ class CampaignLeadProfileCest extends BaseAcceptanceCest
         $this->setValue($page, 'campaign[start_date]', '2026-12-01');
         $this->setValue($page, 'campaign[end_date]', '2026-12-25');
 
-        // Abre o dropdown customizado e clica no <label> da opção
+        // Abre o dropdown customizado, seleciona a opção e fecha o dropdown
+        $page->click('#lead_profile_dropdown_trigger');
+        $page->waitForElementVisible('#lead_profile_dropdown_menu', 5);
         $page->click('#lead_profiles_options_container label');
         $page->see('Decisores B2B', '#dropdown_selected_text');
         $page->click('#lead_profile_dropdown_trigger');
@@ -109,7 +111,9 @@ class CampaignLeadProfileCest extends BaseAcceptanceCest
         $page->amOnPage("/campaigns/{$campaign->id}/edit");
         $page->see('Startups SaaS', '#dropdown_selected_text');
 
-        // Abre o dropdown e clica no <label> para desmarcar o perfil vinculado
+        // Abre o dropdown, desmarca o perfil vinculado e fecha o dropdown
+        $page->click('#lead_profile_dropdown_trigger');
+        $page->waitForElementVisible('#lead_profile_dropdown_menu', 5);
         $page->click('#lead_profiles_options_container label');
         $page->see('Selecione os perfis de leads', '#dropdown_selected_text');
         $page->click('#lead_profile_dropdown_trigger');
