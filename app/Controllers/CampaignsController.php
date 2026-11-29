@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\LeadProfile;
 use Core\Http\Controllers\Controller;
 use Core\Http\Request;
 use Lib\FlashMessage;
@@ -47,17 +48,18 @@ class CampaignsController extends Controller
     public function create(Request $request): void
     {
         $params = $request->getParams();
+        $campaignData = $params['campaign'] ?? [];
 
         /** @var array<int, int|string> $selectedProfileIds */
-        $selectedProfileIds = $params['campaign']['lead_profile_ids'] ?? [];
+        $selectedProfileIds = $campaignData['lead_profile_ids'] ?? [];
+        unset($campaignData['lead_profile_ids']);
 
         /** @var \App\Models\Campaign $campaign */
-        $campaign = $this->current_user->campaigns()->new($params['campaign']);
+        $campaign = $this->current_user->campaigns()->new($campaignData);
         $campaign->campaign_image = $_FILES['campaign_image'] ?? null;
 
         if ($campaign->save()) {
             $campaign->image()->update($_FILES['campaign_image'] ?? []);
-
             $campaign->leadProfileSync()->sync($selectedProfileIds);
 
             FlashMessage::success('Campanha registrada com sucesso!');
@@ -155,6 +157,31 @@ class CampaignsController extends Controller
             FlashMessage::success($message);
         } else {
             FlashMessage::danger('Não foi possível alterar o estado da campanha!');
+        }
+
+        $this->redirectBack();
+    }
+
+    public function detachLeadProfile(Request $request): void
+    {
+        $campaignId = (int) $request->getParam('id');
+        $leadProfileId = (int) $request->getParam('lead_profile_id');
+
+        /** @var \App\Models\Campaign|null $campaign */
+        $campaign = $this->current_user->campaigns()->findById($campaignId);
+
+        $removed = $campaign->leadProfileSync()->detach($leadProfileId);
+
+        if ($request->acceptJson()) {
+            http_response_code($removed ? 200 : 422);
+            echo json_encode(['detached' => $removed]);
+            return;
+        }
+
+        if ($removed) {
+            FlashMessage::success('Perfil desvinculado da campanha com sucesso!');
+        } else {
+            FlashMessage::danger('Não foi possível desvincular o perfil.');
         }
 
         $this->redirectBack();

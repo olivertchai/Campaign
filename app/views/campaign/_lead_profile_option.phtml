@@ -3,22 +3,36 @@
 /** @var array<int, int|string> $selectedProfileIds */
 $isChecked = in_array((int) $profile->id, array_map('intval', $selectedProfileIds ?? []), true);
 ?>
-<label class="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-all hover:bg-slate-50 dark:hover:bg-slate-800/50 has-[:checked]:bg-primary/5 group">
-  <input
-    type="checkbox"
-    name="campaign[lead_profile_ids][]"
-    value="<?= $profile->id ?>"
-    class="hidden profile-checkbox"
-    data-name="<?= htmlspecialchars($profile->name) ?>"
-    <?= $isChecked ? 'checked' : '' ?>
-  />
-  <div class="flex flex-col">
-    <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 group-has-[:checked]:text-primary transition-colors">
-      <?= htmlspecialchars($profile->name) ?>
-    </span>
-    <?php if (!empty($profile->description)): ?>
-      <span class="text-xs text-slate-400 line-clamp-1"><?= htmlspecialchars($profile->description) ?></span>
-    <?php endif; ?>
-  </div>
-  <span class="material-symbols-outlined text-primary text-lg opacity-0 group-has-[:checked]:opacity-100 transition-all scale-75 group-has-[:checked]:scale-100">check_circle</span>
-</label>
+<div
+  data-profile-option-row
+  class="flex items-center justify-between px-3 py-2 rounded-lg transition-all hover:bg-slate-50 dark:hover:bg-slate-800/50 has-[:checked]:bg-primary/5 group"
+>
+  <label class="flex-1 flex items-center justify-between cursor-pointer pr-2">
+    <input
+      type="checkbox"
+      name="campaign[lead_profile_ids][]"
+      value="<?= $profile->id ?>"
+      class="hidden profile-checkbox"
+      data-name="<?= htmlspecialchars($profile->name) ?>"
+      <?= $isChecked ? 'checked' : '' ?>
+    />
+    <div class="flex flex-col">
+      <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 group-has-[:checked]:text-primary transition-colors">
+        <?= htmlspecialchars($profile->name) ?>
+      </span>
+      <?php if (!empty($profile->description)): ?>
+        <span class="text-xs text-slate-400 line-clamp-1"><?= htmlspecialchars($profile->description) ?></span>
+      <?php endif; ?>
+    </div>
+    <span class="material-symbols-outlined text-primary text-lg opacity-0 group-has-[:checked]:opacity-100 transition-all scale-75 group-has-[:checked]:scale-100">check_circle</span>
+  </label>
+
+  <button
+    type="button"
+    data-delete-profile-url="<?= route('lead_profiles.destroy', ['id' => $profile->id]) ?>"
+    title="Excluir perfil de lead"
+    class="delete-lead-profile-btn p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+  >
+    <span class="material-symbols-outlined text-base">delete</span>
+  </button>
+</div>

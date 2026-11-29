@@ -39,14 +39,23 @@ class CampaignImage
     }
 
     public function destroy(): void
-    {
-        $this->removeOldImage();
+        {
+            $this->removeOldImage();
 
-        $dir = (string) Constants::rootPath()->join('public' . $this->baseDir());
-        if (is_dir($dir)) {
-            rmdir($dir);
+            $dir = (string) Constants::rootPath()->join('public' . $this->baseDir());
+            if (is_dir($dir)) {
+                $files = glob(rtrim($dir, '/') . '/*');
+                if ($files !== false) {
+                    foreach ($files as $file) {
+                        if (is_file($file)) {
+                            unlink($file);
+                        }
+                    }
+                }
+
+                rmdir($dir);
+            }
         }
-    }
 
     private function getTmpFilePath(): string
     {

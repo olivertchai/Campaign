@@ -42,4 +42,17 @@ class CampaignLeadProfileSync
             }
         }
     }
+
+    public function detach(int $leadProfileId): bool
+    {
+        $pdo = Database::getDatabaseConn();
+        $stmt = $pdo->prepare(
+            'DELETE FROM campaign_lead_profile
+             WHERE campaign_id = :campaign_id AND lead_profile_id = :lead_profile_id'
+        );
+        $stmt->bindValue(':campaign_id', (int) $this->campaign->id, PDO::PARAM_INT);
+        $stmt->bindValue(':lead_profile_id', $leadProfileId, PDO::PARAM_INT);
+
+        return $stmt->execute() && $stmt->rowCount() > 0;
+    }
 }

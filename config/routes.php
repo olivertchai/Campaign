@@ -41,4 +41,8 @@ Route::middleware('auth')->group(function () {
 
     // Lead Profile
     Route::post('/lead-profiles', [LeadProfilesController::class, 'create'])->name('lead_profiles.create');
+    Route::delete('/lead-profiles/{id}', [LeadProfilesController::class, 'destroy'])->name('lead_profiles.destroy');
+
+    Route::delete('/campaigns/{id}/lead-profiles/{lead_profile_id}', [CampaignsController::class, 'detachLeadProfile'])
+        ->name('campaigns.detach_lead_profile');
 });
