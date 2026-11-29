@@ -17,6 +17,7 @@ use Core\Database\Database;
  * @property bool $active
  * @property Campaign[] $campaigns
  * @property Campaign[] $reinforced_campaigns
+ * @property LeadProfile[] $lead_profiles
  */
 class User extends Model
 {
@@ -35,6 +36,11 @@ class User extends Model
         $params['active'] ??= true;
 
         parent::__construct($params);
+    }
+
+    public function leadProfiles(): HasMany
+    {
+        return $this->hasMany(LeadProfile::class, 'user_id');
     }
 
     public function campaigns(): HasMany

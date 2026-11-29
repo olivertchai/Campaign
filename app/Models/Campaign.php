@@ -7,6 +7,7 @@ use Core\Database\ActiveRecord\BelongsToMany;
 use Lib\Validations;
 use Core\Database\ActiveRecord\Model;
 use App\Services\CampaignImage;
+use App\Services\CampaignLeadProfileSync;
 
 /**
  * @property int $id
@@ -20,6 +21,7 @@ use App\Services\CampaignImage;
  * @property User $user
  * @property User[] $reinforced_by_users
  * @property string|null $image_url
+ * @property array<int, LeadProfile> $lead_profiles
  */
 class Campaign extends Model
 {
@@ -57,6 +59,11 @@ class Campaign extends Model
     public function leadProfiles(): BelongsToMany
     {
         return $this->BelongsToMany(LeadProfile::class, 'campaign_lead_profile', 'campaign_id', 'lead_profile_id');
+    }
+
+    public function leadProfileSync(): CampaignLeadProfileSync
+    {
+        return new CampaignLeadProfileSync($this);
     }
 
     public function validates(): void

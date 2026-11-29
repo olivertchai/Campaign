@@ -18,8 +18,6 @@ use Lib\Validations;
 class LeadProfile extends Model
 {
     protected static string $table = 'lead_profiles';
-
-    /** @var array<int, string> */
     protected static array $columns = ['name', 'description', 'user_id'];
 
     public function validates(): void
@@ -36,17 +34,5 @@ class LeadProfile extends Model
     public function campaigns(): BelongsToMany
     {
         return $this->BelongsToMany(Campaign::class, 'campaign_lead_profile', 'lead_profile_id', 'campaign_id');
-    }
-
-    /**
-     * @return array{id: int, name: string, description: string}
-     */
-    public function toArray(): array
-    {
-        return [
-            'id' => (int) $this->id,
-            'name' => (string) $this->name,
-            'description' => (string) $this->description,
-        ];
     }
 }
