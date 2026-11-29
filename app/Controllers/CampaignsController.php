@@ -37,14 +37,20 @@ class CampaignsController extends Controller
     public function new(): void
     {
         $campaign = $this->current_user->campaigns()->new();
+        $leadProfiles = $this->current_user->leadProfiles()->get();
+        $selectedProfileIds = [];
 
         $title = 'Nova Campanha';
-        $this->render('campaign/new', compact('campaign', 'title'));
-    }
+        $this->render('campaign/new', compact('campaign', 'leadProfiles', 'selectedProfileIds', 'title'));
+    }   
 
     public function create(Request $request): void
     {
         $params = $request->getParams();
+
+        /** @var array<int, int|string> $selectedProfileIds */
+        $selectedProfileIds = $params['lead_profile_ids'] ?? [];
+
         /** @var \App\Models\Campaign $campaign */
         $campaign = $this->current_user->campaigns()->new($params['campaign']);
         $campaign->campaign_image = $_FILES['campaign_image'] ?? null;
@@ -52,32 +58,45 @@ class CampaignsController extends Controller
         if ($campaign->save()) {
             $campaign->image()->update($_FILES['campaign_image'] ?? []);
 
+            $campaign->leadProfileSync()->sync($selectedProfileIds);
+
             FlashMessage::success('Campanha registrada com sucesso!');
             $this->redirectTo(route('campaigns.index'));
         } else {
             FlashMessage::danger('Existem dados incorretos! Por favor, verifique!');
+            $leadProfiles = $this->current_user->leadProfiles()->get();
             $title = 'Nova Campanha';
-            $this->render('campaign/new', compact('campaign', 'title'));
+            $this->render('campaign/new', compact('campaign', 'leadProfiles', 'selectedProfileIds', 'title'));
         }
     }
 
     public function edit(Request $request): void
     {
         $params = $request->getParams();
+        /** @var \App\Models\Campaign|null $campaign */
         $campaign = $this->current_user->campaigns()->findById($params['id']);
 
         if (!$campaign) {
             $this->redirectTo(route('campaigns.index'));
         }
 
+        $leadProfiles = $this->current_user->leadProfiles()->get();
+        $selectedProfileIds = array_map(
+            fn (LeadProfile $profile) => (int) $profile->id,
+            $campaign->lead_profiles
+        );
+
         $title = "Editar Campanha #{$campaign->id}";
-        $this->render('campaign/edit', compact('campaign', 'title'));
+        $this->render('campaign/edit', compact('campaign', 'leadProfiles', 'selectedProfileIds', 'title'));
     }
 
     public function update(Request $request): void
     {
         $id = $request->getParam('id');
         $params = $request->getParam('campaign');
+
+        /** @var array<int, int|string> $selectedProfileIds */
+        $selectedProfileIds = $request->getParam('lead_profile_ids') ?? [];
 
         /** @var \App\Models\Campaign $campaign */
         $campaign = $this->current_user->campaigns()->findById($id);
@@ -89,13 +108,15 @@ class CampaignsController extends Controller
 
         if ($campaign->save()) {
             $campaign->image()->update($_FILES['campaign_image'] ?? []);
+            $campaign->leadProfileSync()->sync($selectedProfileIds);
 
             FlashMessage::success('Campanha atualizada com sucesso!');
             $this->redirectTo(route('campaigns.index'));
         } else {
             FlashMessage::danger('Existem dados incorretos! Por favor, verifique!');
+            $leadProfiles = $this->current_user->leadProfiles()->get();
             $title = "Editar Campanha #{$campaign->id}";
-            $this->render('campaign/edit', compact('campaign', 'title'));
+            $this->render('campaign/edit', compact('campaign', 'leadProfiles', 'selectedProfileIds', 'title'));
         }
     }
 

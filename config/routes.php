@@ -1,5 +1,6 @@
 <?php
 
+use App\Controllers\LeadProfilesController;
 use App\Controllers\AuthenticationsController;
 use App\Controllers\CampaignsController;
 use App\Controllers\UsersController;
@@ -37,4 +38,7 @@ Route::middleware('auth')->group(function () {
 
     // Users
     Route::get('/users', [UsersController::class, 'index'])->name('users.index');
+
+    // Lead Profile
+    Route::post('/lead-profiles', [LeadProfilesController::class, 'create'])->name('lead_profiles.create');
 });
