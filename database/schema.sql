@@ -34,9 +34,10 @@ CREATE TABLE lead_profiles (
 );
 
 CREATE TABLE campaign_lead_profile (
+    id SERIAL PRIMARY KEY,
     campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
     lead_profile_id INTEGER NOT NULL REFERENCES lead_profiles(id) ON DELETE CASCADE,
-    PRIMARY KEY (campaign_id, lead_profile_id)
+    UNIQUE (campaign_id, lead_profile_id)
 );
 
 SET session_replication_role = DEFAULT;

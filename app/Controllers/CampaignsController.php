@@ -42,14 +42,14 @@ class CampaignsController extends Controller
 
         $title = 'Nova Campanha';
         $this->render('campaign/new', compact('campaign', 'leadProfiles', 'selectedProfileIds', 'title'));
-    }   
+    }
 
     public function create(Request $request): void
     {
         $params = $request->getParams();
 
         /** @var array<int, int|string> $selectedProfileIds */
-        $selectedProfileIds = $params['lead_profile_ids'] ?? [];
+        $selectedProfileIds = $params['campaign']['lead_profile_ids'] ?? [];
 
         /** @var \App\Models\Campaign $campaign */
         $campaign = $this->current_user->campaigns()->new($params['campaign']);
@@ -96,7 +96,7 @@ class CampaignsController extends Controller
         $params = $request->getParam('campaign');
 
         /** @var array<int, int|string> $selectedProfileIds */
-        $selectedProfileIds = $request->getParam('lead_profile_ids') ?? [];
+        $selectedProfileIds = $params['lead_profile_ids'] ?? [];
 
         /** @var \App\Models\Campaign $campaign */
         $campaign = $this->current_user->campaigns()->findById($id);
