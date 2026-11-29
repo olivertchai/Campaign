@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // 3. DROPDOWN CUSTOMIZADO DE PERFIS DE LEADS
+// 3. DROPDOWN CUSTOMIZADO DE PERFIS DE LEADS
   const trigger = document.getElementById('lead_profile_dropdown_trigger');
   const menu = document.getElementById('lead_profile_dropdown_menu');
   const chevron = document.getElementById('dropdown_chevron');
@@ -66,23 +66,31 @@ document.addEventListener('DOMContentLoaded', function () {
     return div.innerHTML;
   }
 
+  function getProfileCheckboxes() {
+    if (!optionsContainer) return [];
+    return Array.from(
+      optionsContainer.querySelectorAll('input[type="checkbox"].lead-profile-checkbox, input[type="checkbox"].profile-checkbox')
+    );
+  }
+
   function getCheckboxProfileName(cb) {
     if (cb.dataset.name && cb.dataset.name.trim() !== '') {
       return cb.dataset.name.trim();
     }
 
-    const row = cb.closest('[data-profile-option-row]') || cb.closest('label') || cb.parentElement;
-    const titleEl = row?.querySelector('[data-profile-name]') || row?.querySelector('span.font-semibold') || row?.querySelector('span');
-    return titleEl ? titleEl.textContent.trim() : '';
+    const container = cb.closest('label, [data-profile-option-row], [data-profile-option-id]') || cb.parentElement;
+    const nameEl =
+      container?.querySelector('.lead-profile-name') ||
+      container?.querySelector('[data-profile-name]') ||
+      container?.querySelector('span');
+
+    return nameEl ? nameEl.textContent.trim() : '';
   }
 
   function updateDropdownLabel() {
     if (!optionsContainer || !labelText) return;
 
-    const checked = Array.from(optionsContainer.querySelectorAll('input[type="checkbox"].profile-checkbox')).filter(
-      (cb) => cb.checked
-    );
-
+    const checked = getProfileCheckboxes().filter((cb) => cb.checked);
     const names = checked.map(getCheckboxProfileName).filter(Boolean);
 
     if (names.length === 0) {
@@ -98,48 +106,40 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function buildProfileOptionRow(profile) {
-    const row = document.createElement('div');
-    row.setAttribute('data-profile-option-row', '');
-    row.className =
-      'flex items-center justify-between px-3 py-2 rounded-lg transition-all hover:bg-slate-50 dark:hover:bg-slate-800/50 has-[:checked]:bg-primary/5 group';
+    const label = document.createElement('label');
+    label.setAttribute('data-profile-option-id', String(profile.id));
+    label.setAttribute('data-profile-option-row', '');
+    label.className =
+      'flex items-center justify-between gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors group';
 
-    const deleteUrl = profile.delete_url || `/lead-profiles/${profile.id}`;
     const safeName = escapeHtml(profile.name);
 
-    row.innerHTML = `
-      <label class="flex-1 flex items-center justify-between cursor-pointer pr-2">
+    label.innerHTML = `
+      <div class="flex items-center gap-2.5 min-w-0">
         <input
           type="checkbox"
           name="campaign[lead_profile_ids][]"
           value="${escapeHtml(String(profile.id))}"
-          class="sr-only profile-checkbox"
           data-name="${safeName}"
+          class="lead-profile-checkbox rounded border-slate-300 text-primary focus:ring-primary"
           checked
         />
-        <div class="flex flex-col">
-          <span data-profile-name class="text-sm font-semibold text-slate-700 dark:text-slate-200 group-has-[:checked]:text-primary transition-colors">
-            ${safeName}
-          </span>
-          ${
-            profile.description
-              ? `<span class="text-xs text-slate-400 line-clamp-1">${escapeHtml(profile.description)}</span>`
-              : ''
-          }
-        </div>
-        <span class="material-symbols-outlined text-primary text-lg opacity-0 group-has-[:checked]:opacity-100 transition-all scale-75 group-has-[:checked]:scale-100">check_circle</span>
-      </label>
+        <span class="lead-profile-name text-sm text-slate-700 dark:text-slate-200 truncate">
+          ${safeName}
+        </span>
+      </div>
 
       <button
         type="button"
-        data-delete-profile-url="${escapeHtml(deleteUrl)}"
+        data-delete-profile-id="${escapeHtml(String(profile.id))}"
+        class="delete-lead-profile-btn opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 transition-opacity p-1"
         title="Excluir perfil de lead"
-        class="delete-lead-profile-btn p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
       >
         <span class="material-symbols-outlined text-base">delete</span>
       </button>
     `;
 
-    return row;
+    return label;
   }
 
   if (trigger && menu && optionsContainer) {
@@ -157,7 +157,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     optionsContainer.addEventListener('change', function (e) {
-      if (e.target.matches('input[type="checkbox"].profile-checkbox')) {
+      if (
+        e.target.matches('input[type="checkbox"].lead-profile-checkbox, input[type="checkbox"].profile-checkbox')
+      ) {
         updateDropdownLabel();
       }
     });
@@ -165,8 +167,6 @@ document.addEventListener('DOMContentLoaded', function () {
     optionsContainer.addEventListener('click', function (e) {
       const label = e.target.closest('label');
       if (!label || !optionsContainer.contains(label)) return;
-
-      // Garante sincronização mesmo se o navegador alternar o estado logo após o click
       requestAnimationFrame(updateDropdownLabel);
     });
 
